@@ -3,8 +3,11 @@ package me.emafire003.dev.lightwithin.mixin.forest_aura_related;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.emafire003.dev.lightwithin.lights.ForestAuraLight;
+import me.emafire003.dev.lightwithin.status_effects.LightEffects;
 import net.minecraft.block.BlockState;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
+import net.minecraft.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -18,7 +21,10 @@ public abstract class CameraMixin {
     )
     public boolean injectForestAuraCameraVision(boolean original, @Local BlockState state){
         if (state.isIn(ForestAuraLight.FOREST_AURA_BLOCKS)){
-            return true;
+            if (MinecraftClient.getInstance().getCameraEntity() instanceof LivingEntity livingEntity
+                    && livingEntity.hasStatusEffect(LightEffects.FOREST_AURA)) {
+                return true;
+            }
         }
         return original;
     }
